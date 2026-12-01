@@ -42,7 +42,7 @@ type BetLineValue = coreapiv1.BetLineValue
 // BetRequest represents an incoming bet request from the platform.
 type BetRequest = integrationapiv1.BetRequest
 
-// BetRequestType is the type of a bet transaction (regular/free).
+// BetRequestType is the type of a bet transaction (regular/free/purchase).
 type BetRequestType = integrationapiv1.BetRequestType
 
 // WinRequest represents an incoming win request from the platform.
@@ -105,8 +105,9 @@ const (
 	CurrencyFilterVirtual    CurrencyFilter = coreapiv1.Virtual
 
 	// Bet request types
-	BetRequestTypeRegular BetRequestType = integrationapiv1.BetRequestTypeRegular
-	BetRequestTypeFree    BetRequestType = integrationapiv1.BetRequestTypeFree
+	BetRequestTypeRegular  BetRequestType = integrationapiv1.BetRequestTypeRegular
+	BetRequestTypeFree     BetRequestType = integrationapiv1.BetRequestTypeFree
+	BetRequestTypePurchase BetRequestType = integrationapiv1.BetRequestTypePurchase
 
 	// Win request types
 	WinRequestTypeRegular WinRequestType = integrationapiv1.WinRequestTypeRegular
