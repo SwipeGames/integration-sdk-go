@@ -144,6 +144,23 @@ func TestParseAndVerifyBetRequest(t *testing.T) {
 		}
 	})
 
+	t.Run("accepts purchase bet type", func(t *testing.T) {
+		body := map[string]interface{}{
+			"type": "purchase", "sessionID": "s1", "amount": "10.00",
+			"txID": "550e8400-e29b-41d4-a716-446655440000", "roundID": "660e8400-e29b-41d4-a716-446655440000",
+		}
+		rawBody, _ := json.Marshal(body)
+		sig := signBody(string(rawBody))
+
+		bet, err := client.ParseAndVerifyBetRequest(string(rawBody), sig)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if bet.Type != BetRequestTypePurchase {
+			t.Errorf("type: got %s", bet.Type)
+		}
+	})
+
 	t.Run("rejects invalid signature", func(t *testing.T) {
 		_, err := client.ParseAndVerifyBetRequest(`{"sessionID":"s1"}`, "bad-sig")
 		if err == nil {
