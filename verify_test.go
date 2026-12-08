@@ -230,6 +230,44 @@ func TestParseAndVerifyWinRequest(t *testing.T) {
 		}
 	})
 
+	t.Run("parses optional bonusID on a regular bonus payout", func(t *testing.T) {
+		body := map[string]interface{}{
+			"type": "regular", "sessionID": "s1", "amount": "0",
+			"txID": "550e8400-e29b-41d4-a716-446655440002", "roundID": "660e8400-e29b-41d4-a716-446655440000",
+			"bonusID": "chips_500",
+		}
+		rawBody, _ := json.Marshal(body)
+		sig := signBody(string(rawBody))
+
+		win, err := client.ParseAndVerifyWinRequest(string(rawBody), sig)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if win.BonusID == nil {
+			t.Fatal("bonusID: got nil, want chips_500")
+		}
+		if *win.BonusID != "chips_500" {
+			t.Errorf("bonusID: got %s", *win.BonusID)
+		}
+	})
+
+	t.Run("leaves bonusID nil when absent", func(t *testing.T) {
+		body := map[string]interface{}{
+			"type": "regular", "sessionID": "s1", "amount": "50.00",
+			"txID": "550e8400-e29b-41d4-a716-446655440002", "roundID": "660e8400-e29b-41d4-a716-446655440000",
+		}
+		rawBody, _ := json.Marshal(body)
+		sig := signBody(string(rawBody))
+
+		win, err := client.ParseAndVerifyWinRequest(string(rawBody), sig)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if win.BonusID != nil {
+			t.Errorf("bonusID: got %v, want nil", *win.BonusID)
+		}
+	})
+
 	t.Run("rejects when missing required fields", func(t *testing.T) {
 		body := `{"type":"regular","sessionID":"s1"}`
 		sig := signBody(body)
